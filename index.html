@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Geometrický Jazyk</title>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // 1. Nastavení scény, kamery a světla
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf0f0f0);
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Přidáme OrbitControls
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; // přidá plynulost pohybu
+        controls.dampingFactor = 0.05;
+        controls.screenSpacePanning = false;
+        controls.minDistance = 10;
+        controls.maxDistance = 50;
+
+        // 2. Vytvoření 3D geometrických tvarů
+        // Koule s průhledností
+        const geometrySphere = new THREE.SphereGeometry(4, 32, 32);
+        const materialSphere = new THREE.MeshPhongMaterial({ 
+            color: 0x0077FF,
+            shininess: 100,
+            transparent: true, // Povolíme průhlednost
+            opacity: 0.3,     // Nastavíme míru průhlednosti
+            side: THREE.DoubleSide // Zobrazíme obě strany
+        });
+        const sphere = new THREE.Mesh(geometrySphere, materialSphere);
+        scene.add(sphere);
+
+        // Menší tetrahedron uvnitř koule
+        const geometryTetra = new THREE.TetrahedronGeometry(2);
+        const materialTetra = new THREE.MeshPhongMaterial({ 
+            color: 0xFF4500,
+            shininess: 100
+        });
+        const tetrahedron = new THREE.Mesh(geometryTetra, materialTetra);
+        tetrahedron.position.set(0, 0, 0); // Umístíme do středu koule
+        scene.add(tetrahedron);
+
+        // Přidáme osvětlení pro lepší 3D efekt
+        const ambientLight = new THREE.AmbientLight(0x404040);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+        directionalLight.position.set(10, 10, 10);
+        scene.add(directionalLight);
+
+        // 3. Vytvoření spirály
+        const spiralPoints = [];
+        const spiralTurns = 10;
+        const heightPerTurn = 1;
+        for (let i = 0; i < spiralTurns * 100; i++) {
+            const angle = i * 0.1;
+            const x = Math.cos(angle) * i * 0.05;
+            const y = Math.sin(angle) * i * 0.05;
+            const z = i * heightPerTurn / (spiralTurns * 100);
+            spiralPoints.push(new THREE.Vector3(x, y, z));
+        }
+        const spiralGeometry = new THREE.BufferGeometry().setFromPoints(spiralPoints);
+        const materialSpiral = new THREE.LineBasicMaterial({ color: 0x00FF00 });
+        const spiral = new THREE.Line(spiralGeometry, materialSpiral);
+        scene.add(spiral);
+
+        // 4. Nastavení kamery
+        camera.position.set(20, 10, 30); // Upravíme výchozí pozici pro lepší pohled
+        camera.lookAt(0, 0, 0);
+
+        // 5. Animace objektů
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotace objektů
+            sphere.rotation.y += 0.005; // Pomalejší rotace koule
+            
+            // Komplexnější rotace tetrahedronu
+            tetrahedron.rotation.x += 0.01;
+            tetrahedron.rotation.y += 0.02;
+            tetrahedron.rotation.z += 0.01;
+            
+            spiral.rotation.y += 0.01;
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+
+        // 6. Responzivní design - přizpůsobení rozměrů okna
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+    </script>
+</body>
+</html>
